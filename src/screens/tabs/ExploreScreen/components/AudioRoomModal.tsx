@@ -1,11 +1,13 @@
 import { EmojiHappy, LogoutCurve, MessageText, MicrophoneSlash, More } from "iconsax-react-native";
 import { FlatList, Image, Modal, Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
 
 import { AppText, Avatar } from "@/src/shared/components";
 import { Colors, Opacity } from "@/src/shared/constants";
 import { useTheme } from "@/src/shared/theme";
 import { FH, FW, MS } from "@/src/shared/utils/responsive";
 import { AudioRoom, Participant } from "../types";
+import { AudioRoomOptionsModal } from "./AudioRoomOptionsModal";
 
 type Props = {
   room: AudioRoom | null;
@@ -34,6 +36,7 @@ function ParticipantCell({ participant }: { participant: Participant }) {
 
 export function AudioRoomModal({ room, onClose }: Props) {
   const theme = useTheme();
+  const [showOptions, setShowOptions] = useState(false);
   if (!room) return null;
 
   const textColor = room.lightText ? Colors.white : Colors.textPrimary;
@@ -56,7 +59,7 @@ export function AudioRoomModal({ room, onClose }: Props) {
                   </AppText>
                 </View>
               </View>
-              <Pressable hitSlop={8}>
+              <Pressable hitSlop={8} onPress={() => setShowOptions(true)}>
                 <More size={FW(22)} color={textColor} variant="TwoTone" />
               </Pressable>
             </View>
@@ -129,6 +132,12 @@ export function AudioRoomModal({ room, onClose }: Props) {
           </View>
         </View>
       </View>
+
+      <AudioRoomOptionsModal
+        room={room}
+        visible={showOptions}
+        onClose={() => setShowOptions(false)}
+      />
     </Modal>
   );
 }
