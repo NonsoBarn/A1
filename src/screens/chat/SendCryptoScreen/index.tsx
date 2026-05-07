@@ -8,17 +8,19 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
 
+import { AppText } from "@/src/shared/components";
+import { useTheme } from "@/src/shared/theme";
 import { Fonts, FontSizes } from "@/constants/typography";
 
 const PURPLE = "#6C5CE7";
 const ETH_RATE = 3124.5;
 
 export function SendCryptoScreen({ onClose }: { onClose: () => void }) {
+  const theme = useTheme();
   const [amount, setAmount] = useState("");
   const [recipient, setRecipient] = useState("");
   const [keyboardOffset, setKeyboardOffset] = useState(0);
@@ -44,13 +46,13 @@ export function SendCryptoScreen({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <View style={[styles.safe, { paddingTop: 16, paddingBottom: keyboardOffset }]}>
+    <View style={[styles.safe, { backgroundColor: theme.background, paddingTop: 16, paddingBottom: keyboardOffset }]}>
       <View style={styles.header}>
         <View style={styles.headerSide} />
-        <Text style={styles.title}>Send</Text>
+        <AppText weight="bold" size="md">Send</AppText>
         <View style={styles.headerSide}>
-          <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
-            <Text style={styles.closeX}>✕</Text>
+          <Pressable onPress={onClose} style={[styles.closeBtn, { backgroundColor: theme.cardAlt }]} hitSlop={8}>
+            <AppText weight="medium" size="sm" color={theme.heading}>✕</AppText>
           </Pressable>
         </View>
       </View>
@@ -63,69 +65,71 @@ export function SendCryptoScreen({ onClose }: { onClose: () => void }) {
       >
         <View style={styles.amountRow}>
           <View style={styles.amountLeft}>
-            <Text style={styles.sectionLabel}>Enter amount</Text>
+            <AppText size="xs" color={theme.textMuted}>Enter amount</AppText>
             <View style={styles.dollarRow}>
-              <Text style={styles.dollarPrefix}>$</Text>
+              <AppText weight="bold" size="2xl" color="#C8C8C8">$</AppText>
               <TextInput
-                style={styles.dollarInput}
+                style={[styles.dollarInput, { color: theme.heading }]}
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0.00"
                 placeholderTextColor="#C8C8C8"
                 keyboardType="decimal-pad"
               />
-              <View style={styles.convertCircle}>
+              <View style={[styles.convertCircle, { backgroundColor: theme.primaryLight }]}>
                 <ArrowSwapVertical size={15} color={PURPLE} variant="TwoTone" />
               </View>
             </View>
-            <Text style={styles.ethAmount}>{ethValue} ETH</Text>
+            <AppText size="xs" color={theme.textLight}>{ethValue} ETH</AppText>
           </View>
 
           <View style={styles.amountRight}>
-            <Text style={styles.sectionLabel}>From</Text>
+            <AppText size="xs" color={theme.textMuted}>From</AppText>
             <Pressable style={styles.ethSelector}>
               <Image
                 source={require("@/assets/images/Ethereum (ETH).png")}
                 style={styles.ethImage}
                 resizeMode="contain"
               />
-              <Text style={styles.ethLabel}>ETH</Text>
-              <ArrowDown2 size={11} color="#111" variant="Bold" />
+              <AppText weight="semiBold" size="sm">ETH</AppText>
+              <ArrowDown2 size={11} color={theme.icon} variant="Bold" />
             </Pressable>
           </View>
         </View>
 
         <View style={styles.maxRow}>
-          <Text style={styles.useMax}>Use Max</Text>
-          <Text style={styles.avail}>Avail.  12.4541 ETH</Text>
+          <AppText weight="semiBold" size="sm" color={PURPLE}>Use Max</AppText>
+          <AppText size="sm" color={theme.textMuted}>Avail.  12.4541 ETH</AppText>
         </View>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
-        <Text style={styles.sendToTitle}>Send to</Text>
+        <AppText weight="bold" size="md" style={styles.sendToTitle}>Send to</AppText>
         <View style={styles.sendToLabelRow}>
-          <Text style={styles.sendToLabel}>Enter Chat name, Address or ENS name</Text>
+          <AppText size="xs" color={theme.textMuted} style={{ flex: 1 }}>
+            Enter Chat name, Address or ENS name
+          </AppText>
           <Pressable onPress={handlePaste} hitSlop={8}>
-            <Text style={styles.pasteText}>Paste</Text>
+            <AppText size="sm" weight="medium" color="#A89FD6">Paste</AppText>
           </Pressable>
         </View>
-        <View style={styles.recipientBox}>
+        <View style={[styles.recipientBox, { backgroundColor: theme.input }]}>
           <TextInput
-            style={styles.recipientInput}
+            style={[styles.recipientInput, { color: theme.heading }]}
             value={recipient}
             onChangeText={setRecipient}
             placeholder="Frame Pivot Base"
-            placeholderTextColor="#BABABA"
+            placeholderTextColor={theme.placeholder}
           />
         </View>
-        <View style={styles.addressChip}>
-          <Text style={styles.addressText}>0xd4e...e870</Text>
+        <View style={[styles.addressChip, { backgroundColor: theme.primaryLight }]}>
+          <AppText size="xs" weight="medium" color={PURPLE}>0xd4e...e870</AppText>
         </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: keyboardOffset > 0 ? 16 : 70 }]}>
         <Pressable style={styles.sendBtn}>
-          <Text style={styles.sendBtnText}>Send</Text>
+          <AppText weight="semiBold" size="sm" color={theme.textMuted}>Send</AppText>
         </Pressable>
       </View>
     </View>
@@ -133,7 +137,7 @@ export function SendCryptoScreen({ onClose }: { onClose: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
+  safe: { flex: 1 },
 
   header: {
     flexDirection: "row",
@@ -143,16 +147,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   headerSide: { width: 44, alignItems: "flex-end" },
-  title: { fontFamily: Fonts.bold, fontSize: FontSizes.md, color: "#111" },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  closeX: { fontFamily: Fonts.medium, fontSize: 13, color: "#111" },
 
   content: { paddingHorizontal: 22 },
 
@@ -163,13 +164,10 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   amountLeft: { gap: 5 },
-  sectionLabel: { fontFamily: Fonts.regular, fontSize: FontSizes.xs, color: "#999" },
   dollarRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  dollarPrefix: { fontFamily: Fonts.bold, fontSize: FontSizes["2xl"], color: "#C8C8C8" },
   dollarInput: {
     fontFamily: Fonts.bold,
     fontSize: FontSizes["2xl"],
-    color: "#111",
     minWidth: 70,
     padding: 0,
   },
@@ -177,16 +175,13 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "#EDE9FE",
     alignItems: "center",
     justifyContent: "center",
   },
-  ethAmount: { fontFamily: Fonts.regular, fontSize: FontSizes.xs, color: "#BABABA" },
 
   amountRight: { alignItems: "flex-end", gap: 7 },
   ethSelector: { flexDirection: "row", alignItems: "center", gap: 5 },
   ethImage: { width: 24, height: 24 },
-  ethLabel: { fontFamily: Fonts.semiBold, fontSize: FontSizes.sm, color: "#111" },
 
   maxRow: {
     flexDirection: "row",
@@ -195,22 +190,17 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 20,
   },
-  useMax: { fontFamily: Fonts.semiBold, fontSize: FontSizes.sm, color: PURPLE },
-  avail: { fontFamily: Fonts.regular, fontSize: FontSizes.sm, color: "#999" },
 
-  divider: { height: 1, backgroundColor: "#F0F0F0", marginBottom: 24 },
+  divider: { height: 1, marginBottom: 24 },
 
-  sendToTitle: { fontFamily: Fonts.bold, fontSize: FontSizes.md, color: "#111", marginBottom: 12 },
+  sendToTitle: { marginBottom: 12 },
   sendToLabelRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 9,
   },
-  sendToLabel: { fontFamily: Fonts.regular, fontSize: FontSizes.xs, color: "#999", flex: 1 },
-  pasteText: { fontFamily: Fonts.medium, fontSize: FontSizes.sm, color: "#A89FD6" },
   recipientBox: {
-    backgroundColor: "#F5F5F5",
     borderRadius: 11,
     paddingHorizontal: 15,
     paddingVertical: 17,
@@ -218,15 +208,17 @@ const styles = StyleSheet.create({
     minHeight: 70,
     justifyContent: "center",
   },
-  recipientInput: { fontFamily: Fonts.regular, fontSize: FontSizes.sm, color: "#111", padding: 0 },
+  recipientInput: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSizes.sm,
+    padding: 0,
+  },
   addressChip: {
     alignSelf: "flex-start",
-    backgroundColor: "#EDE9FE",
     borderRadius: 18,
     paddingHorizontal: 13,
     paddingVertical: 7,
   },
-  addressText: { fontFamily: Fonts.medium, fontSize: FontSizes.xs, color: PURPLE },
 
   footer: { paddingTop: 16, paddingBottom: 16, alignItems: "center" },
   sendBtn: {
@@ -236,5 +228,4 @@ const styles = StyleSheet.create({
     width: "55%",
     alignItems: "center",
   },
-  sendBtnText: { fontFamily: Fonts.semiBold, fontSize: FontSizes.sm, color: "#999" },
 });

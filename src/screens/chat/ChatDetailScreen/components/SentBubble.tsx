@@ -1,20 +1,28 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { Fonts, FontSizes } from "@/constants/typography";
+import { AppText } from "@/src/shared/components";
+import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
+import { FontSizes } from "@/constants/typography";
 import { Message } from "../types";
 
 const BUBBLE_COLOR = "#6C5CE7";
 
 export function SentBubble({ message }: { message: Message }) {
+  const theme = useTheme();
   return (
     <View style={styles.sentRow}>
       {message.time ? (
-        <Text style={styles.sentTime}>{message.time}</Text>
+        <AppText size="xs" color={theme.textMuted} style={styles.sentTime}>
+          {message.time}
+        </AppText>
       ) : null}
-      <View style={styles.sentBubble}>
+      <View style={[styles.sentBubble, { backgroundColor: theme.sentBubble }]}>
         <View style={styles.sentContent}>
-          <Text style={styles.sentText}>{message.text}</Text>
-          <Text style={styles.tick}> ✓</Text>
+          <AppText size="sm" color={theme.sentBubbleText} style={styles.sentText}>
+            {message.text}
+          </AppText>
+          <AppText style={styles.tick}> ✓</AppText>
         </View>
       </View>
     </View>
@@ -28,9 +36,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     gap: 6,
   },
-  sentTime: { fontFamily: Fonts.regular, fontSize: 10, color: "#aaa", marginBottom: 4 },
+  sentTime: { marginBottom: 4 },
   sentBubble: {
-    backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: BUBBLE_COLOR,
     borderRadius: 20,
@@ -39,6 +46,6 @@ const styles = StyleSheet.create({
     maxWidth: 240,
   },
   sentContent: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
-  sentText: { fontFamily: Fonts.regular, fontSize: FontSizes.sm, color: "#111", flexShrink: 1 },
+  sentText: { flexShrink: 1 },
   tick: { fontSize: 11, color: BUBBLE_COLOR, lineHeight: FontSizes.sm * 1.4 },
 });

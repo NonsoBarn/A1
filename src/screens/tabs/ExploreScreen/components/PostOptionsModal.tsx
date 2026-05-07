@@ -11,6 +11,7 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/src/shared/components";
 import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 import { FH, FW, MS } from "@/src/shared/utils/responsive";
 import { Post } from "../types";
 
@@ -27,10 +28,10 @@ type Option = {
 };
 
 const OPTIONS: Option[] = [
-  { id: "share",     label: "Share post to chat",           Icon: Export },
-  { id: "follow",    label: "Follow author",                 Icon: ProfileAdd },
-  { id: "block",     label: "Block author",                  Icon: ProfileDelete },
-  { id: "notAuthor", label: "Not interested in author",      Icon: ProfileRemove },
+  { id: "share",      label: "Share post to chat",       Icon: Export },
+  { id: "follow",     label: "Follow author",             Icon: ProfileAdd },
+  { id: "block",      label: "Block author",              Icon: ProfileDelete },
+  { id: "notAuthor",  label: "Not interested in author",  Icon: ProfileRemove },
   {
     id: "notChannel",
     label: (post: Post) => (
@@ -41,22 +42,23 @@ const OPTIONS: Option[] = [
     ),
     Icon: Forbidden,
   },
-  { id: "report",    label: "Report post",                   Icon: Flag2, danger: true },
+  { id: "report", label: "Report post", Icon: Flag2, danger: true },
 ];
 
 export function PostOptionsModal({ post, onClose }: Props) {
+  const theme = useTheme();
   if (!post) return null;
 
   return (
     <Modal visible={!!post} animationType="slide" transparent statusBarTranslucent>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { backgroundColor: Colors.black + "66" }]}>
         <Pressable style={StyleSheet.absoluteFillObject} onPress={onClose} />
 
-        <View style={styles.sheet}>
-          <View style={styles.handle} />
+        <View style={[styles.sheet, { backgroundColor: theme.card }]}>
+          <View style={[styles.handle, { backgroundColor: theme.border }]} />
 
           <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={8}>
-            <CloseCircle size={FW(28)} color={Colors.textMuted} variant="TwoTone" />
+            <CloseCircle size={FW(28)} color={theme.iconMuted} variant="TwoTone" />
           </Pressable>
 
           {OPTIONS.map((opt, i) => (
@@ -64,19 +66,21 @@ export function PostOptionsModal({ post, onClose }: Props) {
               <Pressable style={styles.row} onPress={onClose}>
                 <opt.Icon
                   size={FW(22)}
-                  color={opt.danger ? Colors.error : Colors.textPrimary}
+                  color={opt.danger ? Colors.error : theme.icon}
                   variant="TwoTone"
                 />
                 <View style={styles.labelRow}>
                   {typeof opt.label === "function"
                     ? opt.label(post)
-                    : <AppText size="md" color={opt.danger ? Colors.error : Colors.textPrimary}>
+                    : <AppText size="md" color={opt.danger ? Colors.error : theme.heading}>
                         {opt.label}
                       </AppText>
                   }
                 </View>
               </Pressable>
-              {i < OPTIONS.length - 1 && <View style={styles.divider} />}
+              {i < OPTIONS.length - 1 && (
+                <View style={[styles.divider, { backgroundColor: theme.border }]} />
+              )}
             </View>
           ))}
         </View>
@@ -89,10 +93,8 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: Colors.black + "66",
   },
   sheet: {
-    backgroundColor: Colors.bgWhite,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: FW(24),
@@ -104,7 +106,6 @@ const styles = StyleSheet.create({
     width: FW(36),
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.border,
     marginBottom: FH(16),
   },
   closeBtn: {
@@ -112,7 +113,6 @@ const styles = StyleSheet.create({
     top: FH(12),
     right: FW(20),
   },
-
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -126,6 +126,5 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.border,
   },
 });

@@ -10,10 +10,13 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { AppText, Avatar } from "@/src/shared/components";
 import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 import { FH, FW, MS } from "@/src/shared/utils/responsive";
 import { Post } from "../types";
 
 export function PostCard({ post, onSharePress }: { post: Post; onSharePress?: () => void }) {
+  const theme = useTheme();
+
   return (
     <View style={styles.card}>
       {/* Author */}
@@ -26,23 +29,14 @@ export function PostCard({ post, onSharePress }: { post: Post; onSharePress?: ()
         />
         <View style={styles.authorMeta}>
           <View style={styles.nameRow}>
-            <AppText
-              weight="semiBold"
-              size="sm"
-              style={styles.username}
-              numberOfLines={1}
-            >
+            <AppText weight="semiBold" size="sm" style={styles.username} numberOfLines={1}>
               {post.username}
             </AppText>
-            <AppText size="xs" color={Colors.textMuted}>
-              {post.timeAgo}
-            </AppText>
+            <AppText size="xs" color={theme.textMuted}>{post.timeAgo}</AppText>
           </View>
           <View style={styles.channelRow}>
-            <AppText size="xs" color={Colors.textMuted}>
-              Posted in{" "}
-            </AppText>
-            <View style={styles.channelTag}>
+            <AppText size="xs" color={theme.textMuted}>Posted in </AppText>
+            <View style={[styles.channelTag, { backgroundColor: theme.primaryLight }]}>
               <AppText size="xs" weight="semiBold" color={Colors.primary}>
                 {post.channel}
               </AppText>
@@ -50,14 +44,12 @@ export function PostCard({ post, onSharePress }: { post: Post; onSharePress?: ()
           </View>
         </View>
         <Pressable hitSlop={10}>
-          <More size={FW(20)} color={Colors.textMuted} variant="TwoTone" />
+          <More size={FW(20)} color={theme.iconMuted} variant="TwoTone" />
         </Pressable>
       </View>
 
       {/* Title */}
-      <AppText weight="bold" size="lg" style={styles.title}>
-        {post.title}
-      </AppText>
+      <AppText weight="bold" size="lg" style={styles.title}>{post.title}</AppText>
 
       {/* Image */}
       {post.image && (
@@ -80,43 +72,28 @@ export function PostCard({ post, onSharePress }: { post: Post; onSharePress?: ()
       )}
 
       {/* Body */}
-      <AppText
-        size="sm"
-        color={Colors.textMuted}
-        numberOfLines={3}
-        style={styles.body}
-      >
+      <AppText size="sm" color={theme.textMuted} numberOfLines={3} style={styles.body}>
         {post.body}
       </AppText>
 
       {/* Footer */}
       <View style={styles.footer}>
-        {/* Left — comments + share */}
         <View style={styles.footerLeft}>
           <View style={styles.commentGroup}>
-            <MessageText
-              size={FW(20)}
-              color={Colors.textMuted}
-              variant="Outline"
-            />
-            <AppText size="sm" color={Colors.textMuted} weight="medium">
-              {post.comments}
-            </AppText>
+            <MessageText size={FW(20)} color={theme.iconMuted} variant="Outline" />
+            <AppText size="sm" color={theme.textMuted} weight="medium">{post.comments}</AppText>
           </View>
           <Pressable hitSlop={10} onPress={onSharePress}>
-            <Export size={FW(20)} color={Colors.textMuted} variant="TwoTone" />
+            <Export size={FW(20)} color={theme.iconMuted} variant="TwoTone" />
           </Pressable>
         </View>
 
-        {/* Right — votes */}
         <View style={styles.voteGroup}>
-          <View style={styles.upvoteBtn}>
+          <View style={[styles.upvoteBtn, { borderColor: Colors.primary + "80" }]}>
             <ArrowUp size={FW(13)} color={Colors.primary} variant="Linear" />
           </View>
-          <AppText size="sm" weight="semiBold" color={Colors.textPrimary}>
-            {post.upvotes}
-          </AppText>
-          <View style={styles.downvoteBtn}>
+          <AppText size="sm" weight="semiBold">{post.upvotes}</AppText>
+          <View style={[styles.downvoteBtn, { borderColor: Colors.error + "80" }]}>
             <ArrowDown size={FW(13)} color={Colors.error} variant="Linear" />
           </View>
         </View>
@@ -147,9 +124,6 @@ const styles = StyleSheet.create({
   username: { flexShrink: 1 },
   channelRow: { flexDirection: "row", alignItems: "center" },
   channelTag: {
-    // borderWidth: 1,
-    // borderColor: Colors.primary + Opacity[30],
-    backgroundColor: Colors.primaryLight,
     borderRadius: 5,
     paddingHorizontal: MS(7),
     paddingVertical: 2,
@@ -213,8 +187,6 @@ const styles = StyleSheet.create({
     height: FW(32),
     borderRadius: FW(16),
     borderWidth: 1.5,
-    borderColor: Colors.primary + "80",
-    // backgroundColor: Colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -223,8 +195,6 @@ const styles = StyleSheet.create({
     height: FW(32),
     borderRadius: FW(16),
     borderWidth: 1.5,
-    borderColor: Colors.error + "80",
-    // backgroundColor: Colors.error + "1A",
     alignItems: "center",
     justifyContent: "center",
   },

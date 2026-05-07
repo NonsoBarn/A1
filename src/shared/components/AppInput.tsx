@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 
-import { Colors, FontSizes, Fonts } from "@/src/shared/constants";
+import { FontSizes, Fonts } from "@/src/shared/constants";
+import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 
 interface AppInputProps extends TextInputProps {
   label?: string;
@@ -9,13 +11,21 @@ interface AppInputProps extends TextInputProps {
 }
 
 export function AppInput({ label, error, rightElement, style, ...props }: AppInputProps) {
+  const theme = useTheme();
   return (
     <View style={styles.wrapper}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
-      <View style={[styles.inputRow, error ? styles.inputError : null]}>
+      {label ? (
+        <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
+      ) : null}
+      <View
+        style={[
+          styles.inputRow,
+          { backgroundColor: theme.input, borderColor: error ? Colors.error : theme.border },
+        ]}
+      >
         <TextInput
-          style={[styles.input, style]}
-          placeholderTextColor={Colors.textPlaceholder}
+          style={[styles.input, { color: theme.heading }, style]}
+          placeholderTextColor={theme.placeholder}
           {...props}
         />
         {rightElement ? <View style={styles.right}>{rightElement}</View> : null}
@@ -30,27 +40,20 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Fonts.medium,
     fontSize: FontSizes.sm,
-    color: Colors.textSecondary,
   },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.bgLight,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
     paddingHorizontal: 14,
     paddingVertical: 14,
     gap: 8,
-  },
-  inputError: {
-    borderColor: Colors.error,
   },
   input: {
     flex: 1,
     fontFamily: Fonts.regular,
     fontSize: FontSizes.sm,
-    color: Colors.textPrimary,
     padding: 0,
   },
   right: { flexShrink: 0 },

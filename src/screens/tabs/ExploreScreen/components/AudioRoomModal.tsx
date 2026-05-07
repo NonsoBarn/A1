@@ -3,6 +3,7 @@ import { FlatList, Image, Modal, Pressable, StyleSheet, View } from "react-nativ
 
 import { AppText, Avatar } from "@/src/shared/components";
 import { Colors, Opacity } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 import { FH, FW, MS } from "@/src/shared/utils/responsive";
 import { AudioRoom, Participant } from "../types";
 
@@ -12,6 +13,7 @@ type Props = {
 };
 
 function ParticipantCell({ participant }: { participant: Participant }) {
+  const theme = useTheme();
   return (
     <View style={styles.cell}>
       <Avatar
@@ -23,7 +25,7 @@ function ParticipantCell({ participant }: { participant: Participant }) {
       <AppText size="xs" weight="semiBold" numberOfLines={1} style={styles.cellName}>
         {participant.name}
       </AppText>
-      <AppText size="xs" color={Colors.textMuted}>
+      <AppText size="xs" color={theme.textMuted}>
         {participant.role}
       </AppText>
     </View>
@@ -31,17 +33,18 @@ function ParticipantCell({ participant }: { participant: Participant }) {
 }
 
 export function AudioRoomModal({ room, onClose }: Props) {
+  const theme = useTheme();
   if (!room) return null;
 
   const textColor = room.lightText ? Colors.white : Colors.textPrimary;
-  const mutedColor = room.lightText ? Colors.white + Opacity[70] : Colors.textMuted;
+  const mutedColor = room.lightText ? Colors.white + Opacity[70] : theme.textMuted;
 
   return (
     <Modal visible={!!room} animationType="slide" transparent statusBarTranslucent>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { backgroundColor: Colors.black + Opacity[40] }]}>
         <Pressable style={StyleSheet.absoluteFillObject} onPress={onClose} />
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: theme.card }]}>
           {/* Colored header */}
           <View style={[styles.header, { backgroundColor: room.cardBg }]}>
             <View style={styles.headerTop}>
@@ -79,9 +82,7 @@ export function AudioRoomModal({ room, onClose }: Props) {
                   </View>
                 ))}
               </View>
-              <AppText size="xs" color={mutedColor}>
-                {room.liveCount}
-              </AppText>
+              <AppText size="xs" color={mutedColor}>{room.liveCount}</AppText>
             </View>
           </View>
 
@@ -97,7 +98,7 @@ export function AudioRoomModal({ room, onClose }: Props) {
           />
 
           {/* Action bar */}
-          <View style={styles.actionBar}>
+          <View style={[styles.actionBar, { borderTopColor: theme.border }]}>
             <Pressable style={styles.actionBtn} onPress={onClose}>
               <View style={[styles.actionIcon, styles.leaveIcon]}>
                 <LogoutCurve size={FW(22)} color={Colors.error} variant="TwoTone" />
@@ -106,22 +107,22 @@ export function AudioRoomModal({ room, onClose }: Props) {
             </Pressable>
 
             <Pressable style={styles.actionBtn}>
-              <View style={styles.actionIcon}>
-                <MessageText size={FW(22)} color={Colors.textPrimary} variant="Outline" />
+              <View style={[styles.actionIcon, { borderColor: theme.border }]}>
+                <MessageText size={FW(22)} color={theme.icon} variant="Outline" />
               </View>
               <AppText size="xs">Request</AppText>
             </Pressable>
 
             <Pressable style={styles.actionBtn}>
-              <View style={styles.actionIcon}>
-                <EmojiHappy size={FW(22)} color={Colors.textPrimary} variant="TwoTone" />
+              <View style={[styles.actionIcon, { borderColor: theme.border }]}>
+                <EmojiHappy size={FW(22)} color={theme.icon} variant="TwoTone" />
               </View>
               <AppText size="xs">React</AppText>
             </Pressable>
 
             <Pressable style={styles.actionBtn}>
-              <View style={styles.actionIcon}>
-                <MicrophoneSlash size={FW(22)} color={Colors.textPrimary} variant="TwoTone" />
+              <View style={[styles.actionIcon, { borderColor: theme.border }]}>
+                <MicrophoneSlash size={FW(22)} color={theme.icon} variant="TwoTone" />
               </View>
               <AppText size="xs">Muted</AppText>
             </Pressable>
@@ -136,12 +137,10 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: Colors.black + Opacity[40],
   },
 
   sheet: {
     height: "90%",
-    backgroundColor: Colors.bgWhite,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     overflow: "hidden",
@@ -229,7 +228,6 @@ const styles = StyleSheet.create({
     paddingTop: FH(16),
     paddingBottom: FH(36),
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
   },
   actionBtn: {
     alignItems: "center",
@@ -240,7 +238,6 @@ const styles = StyleSheet.create({
     height: FW(52),
     borderRadius: FW(26),
     borderWidth: 1.5,
-    borderColor: Colors.border,
     alignItems: "center",
     justifyContent: "center",
   },

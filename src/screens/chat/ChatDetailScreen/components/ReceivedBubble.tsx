@@ -1,11 +1,14 @@
-import { Image, ImageSourcePropType, StyleSheet, Text, View } from "react-native";
+import { Image, ImageSourcePropType, StyleSheet, View } from "react-native";
 
+import { AppText } from "@/src/shared/components";
+import { useTheme } from "@/src/shared/theme";
 import { Fonts, FontSizes } from "@/constants/typography";
 import { Message } from "../types";
 
 const BUBBLE_COLOR = "#6C5CE7";
 
 export function ReceivedBubble({ message, contactImage }: { message: Message; contactImage?: ImageSourcePropType }) {
+  const theme = useTheme();
   return (
     <View style={styles.receivedRow}>
       <View style={styles.avatarSmall}>
@@ -13,10 +16,16 @@ export function ReceivedBubble({ message, contactImage }: { message: Message; co
       </View>
       <View style={styles.receivedGroup}>
         <View style={styles.receivedBubble}>
-          <Text style={styles.receivedText}>{message.text}</Text>
+          <AppText size="sm" color="#fff">{message.text}</AppText>
         </View>
         {message.time ? (
-          <Text style={styles.receivedTime}>{message.time}</Text>
+          <AppText
+            size="xs"
+            color={theme.textMuted}
+            style={styles.receivedTime}
+          >
+            {message.time}
+          </AppText>
         ) : null}
       </View>
     </View>
@@ -35,11 +44,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     maxWidth: 240,
   },
-  receivedText: { fontFamily: Fonts.regular, fontSize: FontSizes.sm, color: "#fff" },
   receivedTime: {
-    fontFamily: Fonts.regular,
-    fontSize: 10,
-    color: "#aaa",
     alignSelf: "flex-end",
   },
 });

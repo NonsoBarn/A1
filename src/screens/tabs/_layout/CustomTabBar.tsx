@@ -1,7 +1,7 @@
 import { type BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Radar2, MenuBoard, Trade, Activity, MessageText, type Icon } from "iconsax-react-native";
 import { useEffect } from "react";
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -11,6 +11,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Fonts } from "@/constants/typography";
+import { useTheme } from "@/src/shared/theme";
 
 const ACTIVE_GREEN = "#47EE5A";
 const DURATION = 300;
@@ -42,6 +43,7 @@ function TabBarItem({
   onPress: () => void;
 }) {
   const { Icon, label } = tab;
+  const theme = useTheme();
 
   const flex = useSharedValue(isFocused ? 2 : 1);
   const labelOpacity = useSharedValue(isFocused ? 1 : 0);
@@ -61,12 +63,12 @@ function TabBarItem({
     <Animated.View style={[styles.tabItem, containerStyle]}>
       <Pressable onPress={onPress} style={styles.pressable}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.center, iconStyle]}>
-          <Icon size={22} color="#111111" variant="TwoTone" />
+          <Icon size={22} color={theme.icon} variant="TwoTone" />
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, styles.center, labelStyle]}>
           <View style={styles.activeContent}>
             <View style={styles.dot} />
-            <Text style={styles.activeLabel}>{label}</Text>
+            <Text style={[styles.activeLabel, { color: theme.heading }]}>{label}</Text>
           </View>
         </Animated.View>
       </Pressable>
@@ -76,9 +78,10 @@ function TabBarItem({
 
 export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
 
   return (
-    <View style={[styles.tabBar, { paddingBottom: insets.bottom || 12 }]}>
+    <View style={[styles.tabBar, { backgroundColor: theme.tabBar, paddingBottom: insets.bottom || 12 }]}>
       {state.routes.map((route, index) => {
         const isFocused = state.index === index;
         const tab = TABS.find((t) => t.name === route.name);
@@ -100,7 +103,6 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: "row",
-    backgroundColor: "#fff",
     paddingTop: 12,
     borderTopWidth: 0,
     elevation: 0,
@@ -110,5 +112,5 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   activeContent: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ACTIVE_GREEN },
-  activeLabel: { fontFamily: Fonts.semiBold, fontSize: 15, color: "#111" },
+  activeLabel: { fontFamily: Fonts.semiBold, fontSize: 15 },
 });

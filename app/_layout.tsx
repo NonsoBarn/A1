@@ -5,6 +5,8 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
+import { ThemeProvider } from "@/src/shared/theme";
+
 SplashScreen.preventAutoHideAsync();
 
 export const unstable_settings = {
@@ -27,13 +29,13 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <>
+    <ThemeProvider>
       <Stack>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="chat/send-crypto" options={{ presentation: "modal", headerShown: false }} />
       </Stack>
       <StatusBar style="auto" />
-    </>
+    </ThemeProvider>
   );
 }

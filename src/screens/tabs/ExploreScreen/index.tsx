@@ -18,15 +18,16 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SortModal } from "./components/SortModal";
 
 import { AppText } from "@/src/shared/components";
 import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 import { FH, FW, MS } from "@/src/shared/utils/responsive";
 import { AudioRoomCard } from "./components/AudioRoomCard";
 import { AudioRoomModal } from "./components/AudioRoomModal";
 import { PostCard } from "./components/PostCard";
 import { PostOptionsModal } from "./components/PostOptionsModal";
+import { SortModal } from "./components/SortModal";
 import { AUDIO_ROOMS, POSTS } from "./data";
 import { AudioRoom, FeedTab, Post } from "./types";
 
@@ -34,11 +35,10 @@ const AnimatedFlatList = Animated.createAnimatedComponent(FlatList);
 const FADE_DURATION = 400;
 
 export default function ExploreScreen() {
+  const theme = useTheme();
   const [activeTab, setActiveTab] = useState<FeedTab>("feeds");
   const [showSort, setShowSort] = useState(false);
-  const [sortBy, setSortBy] = useState<"new" | "trending" | "controversial">(
-    "new",
-  );
+  const [sortBy, setSortBy] = useState<"new" | "trending" | "controversial">("new");
   const [selectedRoom, setSelectedRoom] = useState<AudioRoom | null>(null);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
@@ -79,35 +79,23 @@ export default function ExploreScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
       {/* Collapsible header */}
       <Animated.View style={headerAnimStyle}>
         <View style={styles.header}>
           <Pressable hitSlop={8}>
-            <Menu size={FW(26)} color={Colors.textPrimary} variant="Bulk" />
+            <Menu size={FW(26)} color={theme.icon} variant="Bulk" />
           </Pressable>
 
-          <Pressable style={styles.searchBar}>
-            <SearchNormal
-              size={FW(16)}
-              color={Colors.textMuted}
-              variant="TwoTone"
-            />
-            <AppText size="sm" color={Colors.textMuted}>
-              Search
-            </AppText>
+          <Pressable style={[styles.searchBar, { borderColor: theme.border }]}>
+            <SearchNormal size={FW(16)} color={theme.iconMuted} variant="TwoTone" />
+            <AppText size="sm" color={theme.textMuted}>Search</AppText>
           </Pressable>
 
           <Pressable hitSlop={8} style={styles.bellWrap}>
-            <Notification
-              size={FW(26)}
-              color={Colors.textPrimary}
-              variant="TwoTone"
-            />
+            <Notification size={FW(26)} color={theme.icon} variant="TwoTone" />
             <View style={styles.badge}>
-              <AppText color={Colors.textPrimary} style={styles.badgeText}>
-                0
-              </AppText>
+              <AppText color={Colors.black} style={styles.badgeText}>0</AppText>
             </View>
           </Pressable>
         </View>
@@ -118,23 +106,19 @@ export default function ExploreScreen() {
         <Pressable
           style={[
             styles.tab,
-            activeTab === "feeds" ? styles.tabActive : styles.tabInactive,
+            activeTab === "feeds" ? styles.tabActive : [styles.tabInactive, { borderColor: Colors.active }],
           ]}
           onPress={() => switchTab("feeds")}
         >
           <MusicPlaylist
             size={FW(15)}
-            color={
-              activeTab === "feeds" ? Colors.textPrimary : Colors.textMuted
-            }
+            color={activeTab === "feeds" ? Colors.black : theme.iconMuted}
             variant="TwoTone"
           />
           <AppText
             size="sm"
             weight="semiBold"
-            color={
-              activeTab === "feeds" ? Colors.textPrimary : Colors.textMuted
-            }
+            color={activeTab === "feeds" ? Colors.black : theme.iconMuted}
           >
             Feeds
           </AppText>
@@ -143,38 +127,30 @@ export default function ExploreScreen() {
         <Pressable
           style={[
             styles.tab,
-            activeTab === "audio" ? styles.tabActive : styles.tabInactive,
+            activeTab === "audio" ? styles.tabActive : [styles.tabInactive, { borderColor: Colors.active }],
           ]}
           onPress={() => switchTab("audio")}
         >
           <Microphone
             size={FW(15)}
-            color={
-              activeTab === "audio" ? Colors.textPrimary : Colors.textMuted
-            }
+            color={activeTab === "audio" ? Colors.black : theme.iconMuted}
             variant="TwoTone"
           />
           <AppText
             size="sm"
             weight="semiBold"
-            color={
-              activeTab === "audio" ? Colors.textPrimary : Colors.textMuted
-            }
+            color={activeTab === "audio" ? Colors.black : theme.iconMuted}
           >
             Audio rooms
           </AppText>
         </Pressable>
 
-        <Pressable
-          hitSlop={8}
-          style={styles.filterBtn}
-          onPress={() => setShowSort(true)}
-        >
-          <Setting4 size={FW(22)} color={Colors.textMuted} variant="TwoTone" />
+        <Pressable hitSlop={8} style={styles.filterBtn} onPress={() => setShowSort(true)}>
+          <Setting4 size={FW(22)} color={theme.iconMuted} variant="TwoTone" />
         </Pressable>
       </View>
 
-      <View style={styles.divider} />
+      <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
       {/* Both lists mounted — crossfade between them */}
       <View style={styles.listsContainer}>
@@ -183,12 +159,11 @@ export default function ExploreScreen() {
             data={POSTS as any}
             keyExtractor={(item: any) => item.id}
             renderItem={({ item }: any) => (
-              <PostCard
-                post={item}
-                onSharePress={() => setSelectedPost(item)}
-              />
+              <PostCard post={item} onSharePress={() => setSelectedPost(item)} />
             )}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ItemSeparatorComponent={() => (
+              <View style={[styles.separator, { backgroundColor: theme.border }]} />
+            )}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.listContent}
             onScroll={scrollHandler}
@@ -202,10 +177,7 @@ export default function ExploreScreen() {
             keyExtractor={(item: any) => item.id}
             numColumns={2}
             renderItem={({ item }: any) => (
-              <AudioRoomCard
-                room={item}
-                onPress={() => setSelectedRoom(item)}
-              />
+              <AudioRoomCard room={item} onPress={() => setSelectedRoom(item)} />
             )}
             columnWrapperStyle={styles.columnWrapper}
             showsVerticalScrollIndicator={false}
@@ -234,21 +206,15 @@ export default function ExploreScreen() {
         onClose={() => setShowSort(false)}
       />
 
-      <AudioRoomModal
-        room={selectedRoom}
-        onClose={() => setSelectedRoom(null)}
-      />
+      <AudioRoomModal room={selectedRoom} onClose={() => setSelectedRoom(null)} />
 
-      <PostOptionsModal
-        post={selectedPost}
-        onClose={() => setSelectedPost(null)}
-      />
+      <PostOptionsModal post={selectedPost} onClose={() => setSelectedPost(null)} />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.bgWhite },
+  safe: { flex: 1 },
 
   header: {
     flexDirection: "row",
@@ -264,8 +230,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: MS(8),
     borderWidth: 1.5,
-    // backgroundColor: Colors.bgLighter,
-    borderColor: Colors.bgLighter,
     borderRadius: 32,
     paddingHorizontal: FW(16),
     paddingVertical: FH(11),
@@ -315,16 +279,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.active,
   },
   tabInactive: {
-    backgroundColor: Colors.bgWhite,
     borderWidth: 1.5,
-    borderColor: Colors.active,
   },
   filterBtn: {
     marginLeft: "auto" as any,
   },
 
-  divider: { height: 1, backgroundColor: Colors.border },
-  separator: { height: 1, backgroundColor: Colors.border },
+  divider: { height: 1 },
+  separator: { height: 1 },
 
   listsContainer: { flex: 1 },
   listLayer: {

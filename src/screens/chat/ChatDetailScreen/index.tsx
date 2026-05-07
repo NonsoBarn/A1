@@ -17,7 +17,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -30,7 +29,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Fonts, FontSizes } from "@/constants/typography";
+import { AppText } from "@/src/shared/components";
+import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 import { CHATS } from "@/src/screens/tabs/ChatListScreen/data";
 import { SendCryptoScreen } from "@/src/screens/chat/SendCryptoScreen";
 import { MESSAGES, MENU_ITEMS } from "./data";
@@ -40,6 +41,7 @@ import { SentBubble } from "./components/SentBubble";
 const BUBBLE_COLOR = "#6C5CE7";
 
 export default function ChatDetailScreen() {
+  const theme = useTheme();
   const { id, encrypted } = useLocalSearchParams<{ id: string; encrypted: string }>();
   const chat = CHATS.find((c) => c.id === id);
   const isEncrypted = encrypted === "1";
@@ -71,36 +73,36 @@ export default function ChatDetailScreen() {
   }));
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={8}>
-          <ArrowLeft size={22} color="#111" variant="Outline" />
+          <ArrowLeft size={22} color={theme.icon} variant="Outline" />
         </Pressable>
         <View style={styles.headerCenter}>
-          <Text style={styles.headerName}>{chat?.name ?? "Chat"}</Text>
+          <AppText weight="bold" size="md">{chat?.name ?? "Chat"}</AppText>
           {isEncrypted && (
             <View style={styles.encryptedRow}>
-              <Lock1 size={12} color="#999" variant="TwoTone" />
-              <Text style={styles.encryptedText}>encrypted</Text>
+              <Lock1 size={12} color={theme.iconMuted} variant="TwoTone" />
+              <AppText size="xs" color={theme.textMuted}>encrypted</AppText>
             </View>
           )}
         </View>
         <Pressable hitSlop={8}>
           <View style={{ transform: [{ rotate: "90deg" }] }}>
-            <More size={22} color="#999" variant="Outline" />
+            <More size={22} color={theme.iconMuted} variant="Outline" />
           </View>
         </Pressable>
       </View>
 
-      <View style={styles.divider} />
+      <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <View style={styles.datePillWrap}>
-          <View style={styles.datePill}>
-            <Text style={styles.datePillText}>Today, Aug 27</Text>
+          <View style={[styles.datePill, { backgroundColor: theme.cardAlt }]}>
+            <AppText size="sm" color={theme.text}>Today, Aug 27</AppText>
           </View>
         </View>
 
@@ -117,7 +119,7 @@ export default function ChatDetailScreen() {
           }
         />
 
-        <Animated.View style={[styles.floatingMenu, menuStyle]}>
+        <Animated.View style={[styles.floatingMenu, { backgroundColor: theme.card }, menuStyle]}>
           {MENU_ITEMS.map(({ id, label, Icon }) => (
             <Pressable
               key={id}
@@ -127,27 +129,27 @@ export default function ChatDetailScreen() {
                 if (id === "crypto") setShowSendCrypto(true);
               }}
             >
-              <Icon size={22} color="#111" variant="TwoTone" />
-              <Text style={styles.menuLabel}>{label}</Text>
+              <Icon size={22} color={theme.icon} variant="TwoTone" />
+              <AppText weight="medium" size="md">{label}</AppText>
             </Pressable>
           ))}
         </Animated.View>
 
-        <View style={styles.inputBar}>
+        <View style={[styles.inputBar, { backgroundColor: theme.background, borderTopColor: theme.border }]}>
           <Pressable hitSlop={8}>
-            <Camera size={26} color="#555" variant="Outline" />
+            <Camera size={26} color={theme.iconMuted} variant="Outline" />
           </Pressable>
-          <View style={styles.inputPill}>
+          <View style={[styles.inputPill, { backgroundColor: theme.input }]}>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { color: theme.heading }]}
               placeholder="Message..."
-              placeholderTextColor="#aaa"
+              placeholderTextColor={theme.placeholder}
             />
             <Pressable hitSlop={6}>
-              <Sticker size={20} color="#888" variant="Outline" />
+              <Sticker size={20} color={theme.iconMuted} variant="Outline" />
             </Pressable>
             <Pressable hitSlop={6}>
-              <EmojiNormal size={20} color="#888" variant="Outline" />
+              <EmojiNormal size={20} color={theme.iconMuted} variant="Outline" />
             </Pressable>
             <Pressable onPress={toggleMenu} hitSlop={6}>
               <Animated.View style={addIconStyle}>
@@ -156,7 +158,7 @@ export default function ChatDetailScreen() {
             </Pressable>
           </View>
           <Pressable hitSlop={8}>
-            <Microphone2 size={24} color="#555" variant="Outline" />
+            <Microphone2 size={24} color={theme.iconMuted} variant="Outline" />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -169,7 +171,7 @@ export default function ChatDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
+  safe: { flex: 1 },
 
   header: {
     flexDirection: "row",
@@ -179,26 +181,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   headerCenter: { flex: 1, alignItems: "center", gap: 2 },
-  headerName: { fontFamily: Fonts.bold, fontSize: FontSizes.md, color: "#111" },
   encryptedRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  encryptedText: { fontFamily: Fonts.regular, fontSize: FontSizes.xs, color: "#999" },
-  divider: { height: 1, backgroundColor: "#F0F0F0" },
+  divider: { height: 1 },
 
   datePillWrap: { alignItems: "center", marginVertical: 16 },
   datePill: {
-    backgroundColor: "#F2F2F2",
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  datePillText: { fontFamily: Fonts.regular, fontSize: FontSizes.sm, color: "#666" },
 
   messageList: { paddingHorizontal: 16, gap: 10, paddingBottom: 16 },
 
   floatingMenu: {
     position: "absolute",
     right: 16,
-    backgroundColor: "#fff",
     borderRadius: 16,
     paddingVertical: 8,
     shadowColor: "#000",
@@ -215,7 +212,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 12,
   },
-  menuLabel: { fontFamily: Fonts.medium, fontSize: FontSizes.md, color: "#111" },
 
   inputBar: {
     flexDirection: "row",
@@ -224,13 +220,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
   },
   inputPill: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F5F5",
     borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -238,9 +232,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: Fonts.regular,
-    fontSize: FontSizes.sm,
-    color: "#111",
+    fontFamily: "SpaceGrotesk-Regular",
+    fontSize: 13,
     padding: 0,
   },
 });

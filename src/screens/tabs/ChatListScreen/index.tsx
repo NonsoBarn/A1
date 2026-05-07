@@ -1,26 +1,30 @@
 import { SearchNormal, SmsEdit } from "iconsax-react-native";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AppText } from "@/src/shared/components";
+import { useTheme } from "@/src/shared/theme";
 import { Fonts, FontSizes } from "@/constants/typography";
 import { CHATS } from "./data";
 import { ChatRow } from "./components/ChatRow";
 
 export default function ChatListScreen() {
+  const theme = useTheme();
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Chat</Text>
-        <View style={styles.searchBar}>
-          <SearchNormal size={16} color="#999" variant="TwoTone" />
+        <AppText weight="bold" size="2xl">Chat</AppText>
+        <View style={[styles.searchBar, { borderColor: theme.border }]}>
+          <SearchNormal size={16} color={theme.iconMuted} variant="TwoTone" />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: theme.heading }]}
             placeholder="Search"
-            placeholderTextColor="#999"
+            placeholderTextColor={theme.placeholder}
           />
         </View>
         <Pressable hitSlop={8}>
-          <SmsEdit size={24} color="#111" variant="Outline" />
+          <SmsEdit size={24} color={theme.icon} variant="Outline" />
         </Pressable>
       </View>
 
@@ -28,7 +32,9 @@ export default function ChatListScreen() {
         data={CHATS}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ChatRow item={item} />}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={() => (
+          <View style={[styles.separator, { backgroundColor: theme.border }]} />
+        )}
         contentContainerStyle={styles.list}
       />
     </SafeAreaView>
@@ -36,7 +42,7 @@ export default function ChatListScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
+  safe: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -45,12 +51,10 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     gap: 12,
   },
-  title: { fontFamily: Fonts.bold, fontSize: FontSizes["2xl"], color: "#111" },
   searchBar: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    borderColor: "#F2F2F2",
     borderWidth: 2,
     borderRadius: 32,
     paddingHorizontal: 14,
@@ -62,9 +66,8 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.regular,
     fontSize: FontSizes.sm,
-    color: "#111",
     padding: 0,
   },
   list: { paddingHorizontal: 20 },
-  separator: { height: 1, backgroundColor: "#F0F0F0" },
+  separator: { height: 1 },
 });

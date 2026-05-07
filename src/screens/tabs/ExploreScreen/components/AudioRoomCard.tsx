@@ -3,12 +3,14 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { AppText, Avatar } from "@/src/shared/components";
 import { Colors } from "@/src/shared/constants";
+import { useTheme } from "@/src/shared/theme";
 import { FH, FW, MS } from "@/src/shared/utils/responsive";
 import { AudioRoom } from "../types";
 
 export function AudioRoomCard({ room, onPress }: { room: AudioRoom; onPress: () => void }) {
+  const theme = useTheme();
   const textColor = room.lightText ? Colors.white : Colors.textPrimary;
-  const mutedColor = room.lightText ? Colors.white + "B3" : Colors.textMuted;
+  const mutedColor = room.lightText ? Colors.white + "B3" : theme.textMuted;
 
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
@@ -67,7 +69,7 @@ export function AudioRoomCard({ room, onPress }: { room: AudioRoom; onPress: () 
             {room.host.name}
           </AppText>
           <View style={styles.channelRow}>
-            <AppText size="xs" color={Colors.textMuted}>Hosted in </AppText>
+            <AppText size="xs" color={theme.textMuted}>Hosted in </AppText>
             <AppText size="xs" weight="semiBold" color={Colors.primary} numberOfLines={1}>
               {room.host.channel}
             </AppText>
